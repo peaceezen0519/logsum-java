@@ -1,0 +1,19 @@
+2026-03-02 09:58:12,004 [main] INFO  shop.Server - Listening on port 8080
+2026-03-02 09:59:40,310 [http-1] INFO  shop.Orders - Order 1001 created
+2026-03-02 10:03:05,771 [http-2] WARN  shop.Payments - Payment took 5021 ms
+2026-03-02 10:04:17,250 [http-1] ERROR shop.Payments - Payment for order 1002 failed
+java.net.SocketTimeoutException: Read timed out
+	at shop.Payments.charge(Payments.java:42)
+	at shop.Orders.create(Orders.java:18)
+2026-03-02 10:04:52,118 [http-3] ERROR shop.Payments - Payment for order 1003 failed
+java.net.SocketTimeoutException: Read timed out
+	at shop.Payments.charge(Payments.java:42)
+	at shop.Orders.create(Orders.java:18)
+2026-03-02 10:09:33,902 [http-2] WARN  shop.Payments - Payment took 7340 ms
+2026-03-02 11:15:08,466 [http-1] ERROR shop.Payments - Payment for order 1017 failed
+java.lang.IllegalStateException: Card has expired
+	at shop.Payments.charge(Payments.java:57)
+2026-03-02 11:20:00,000 [http-4] INFO  shop.Orders - Order 1018 created
+2026-03-02 11:41:26,093 [http-2] ERROR shop.Payments - Payment for order 1021 failed
+java.net.SocketTimeoutException: Read timed out
+	at shop.Payments.charge(Payments.java:42)

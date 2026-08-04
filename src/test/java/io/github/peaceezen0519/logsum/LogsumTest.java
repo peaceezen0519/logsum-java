@@ -1,0 +1,177 @@
+package io.github.peaceezen0519.logsum;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.zip.GZIPOutputStream;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/** Tests the whole program, apart from starting it in a process of its own. */
+class LogsumTest {
+    private static final String LOG =
+            "2026-03-02 10:00:00 INFO a\n2026-03-02 11:00:00 WARN b\n2026-03-03 10:00:00 ERROR c\n";
+
+    private record Result(int exitCode, String out, String err) {}
+
+    @TempDir Path dir;
+
+    private static Result run(byte[] input, String... args) {
+        var out = new ByteArrayOutputStream();
+        var err = new ByteArrayOutputStream();
+        int exitCode =
+                Logsum.run(
+                        args,
+                        new ByteArrayInputStream(input),
+                        new PrintStream(out, true, StandardCharsets.UTF_8),
+                        new PrintStream(err, true, StandardCharsets.UTF_8));
+        return new Result(
+                exitCode,
+                out.toString(StandardCharsets.UTF_8),
+                err.toString(StandardCharsets.UTF_8));
+    }
+
+    private static Result run(String input, String... args) {
+        return run(input.getBytes(StandardCharsets.UTF_8), args);
+    }
+
+    private String file(String name, String content) throws IOException {
+        return Files.writeString(dir.resolve(name), content).toString();
+    }
+
+    @Test
+    void readmeShowsTheRealOutput() throws IOException {
+        Result result = run("", "example/app.log");
+        assertEquals(0, result.exitCode());
+        assertEquals("", result.err());
+        assertTrue(Files.readString(Path.of("README.md")).contains(result.out()), result.out());
+    }
+
+    @Test
+    void readsStandardInput() {
+        Result result = run(LOG);
+        assertEquals(0, result.exitCode());
+        assertTrue(result.out().startsWith("3 entries from 2026-03-02 10:00:00 to 2026-03-03"));
+    }
+
+    @Test
+    void readsSeveralFilesAndCompressedOnes() throws IOException {
+        Path compressed = dir.resolve("old.log.gz");
+        try (var stream = new GZIPOutputStream(Files.newOutputStream(compressed))) {
+            stream.write(LOG.getBytes(StandardCharsets.UTF_8));
+        }
+        Result result = run("", file("new.log", LOG), compressed.toString());
+        assertEquals(0, result.exitCode());
+        assertTrue(result.out().startsWith("6 entries"));
+    }
+
+    @Test
+    void anEntryDoesNotRunOnIntoTheNextFile() throws IOException {
+        Result result =
+                run("", file("a.log", LOG), file("b.log", "java.io.IOException: x\n" + LOG));
+        assertFalse(result.out().contains("IOException"));
+        assertTrue(result.err().contains("b.log: skipped 1 line(s)"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "--since=2026-03-03, 1",
+        "--since=2026-03-02T11:00, 2",
+        "--until=2026-03-02T11:00, 1",
+        "--until=2026-03-03, 2"
+    })
+    void limitsThePeriod(String option, int entries) {
+        assertTrue(run(LOG, option).out().startsWith(entries + " entr"));
+    }
+
+    @Test
+    void anEmptyPeriodIsNotAnError() {
+        Result result = run(LOG, "--since", "2030-01-01");
+        assertEquals(new Result(0, "No entries in this period\n", ""), result);
+    }
+
+    @Test
+    void countsByDay() {
+        assertTrue(run(LOG, "--by", "day").out().contains("\n2026-03-02               2  "));
+    }
+
+    @Test
+    void minimumLevel() {
+        assertTrue(run(LOG).out().contains("at WARN or above (2 of 2)"));
+        assertTrue(run(LOG, "--min-level", "info").out().contains("at INFO or above (3 of 3)"));
+        assertTrue(run(LOG, "--min-level", "fatal").out().contains("No messages at FATAL or above"));
+    }
+
+    @Test
+    void warnsAboutMixedOffsets() {
+        Result result = run("2026-03-02T10:00:00Z INFO a\n2026-03-02T10:00:00+01:00 INFO b\n");
+        assertEquals(0, result.exitCode());
+        assertTrue(result.err().contains("mix UTC offsets (+01:00, Z)"));
+    }
+
+    @Test
+    void toleratesBytesThatAreNotUtf8() {
+        Result result = run("2026-03-02 10:00:00 ERROR caf\u00e9\n".getBytes(StandardCharsets.ISO_8859_1));
+        assertEquals(0, result.exitCode());
+        assertTrue(result.out().contains("ERROR  caf\ufffd"));
+    }
+
+    @Test
+    void cleansAndShortensMessages() {
+        Result result = run("2026-03-02 10:00:00 ERROR a\u0007b\u001B]0;x " + "😀".repeat(200) + "\n");
+        assertTrue(result.out().contains("ERROR  a b ]<n>;x"), result.out());
+        assertTrue(result.out().contains("😀...\n"));
+        assertFalse(result.out().contains("😀".repeat(101)));
+    }
+
+    @Test
+    void reportsUnreadableFiles() throws IOException {
+        String missing = dir.resolve("missing.log").toString();
+        assertEquals(
+                new Result(1, "", "logsum: cannot read " + missing + ": no such file\n"),
+                run("", file("a.log", LOG), missing));
+        assertEquals(
+                new Result(1, "", "logsum: cannot read " + dir + ": is a directory\n"),
+                run("", dir.toString()));
+        assertEquals(1, run("", file("not-really.gz", LOG)).exitCode());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "no log\n"})
+    void failsWithoutAnyEntries(String input) {
+        Result result = run(input);
+        assertEquals(1, result.exitCode());
+        assertEquals("", result.out());
+        assertTrue(result.err().contains("found no log entries"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "--nope",
+                "--top=0",
+                "--top=x",
+                "--by=year",
+                "--min-level=loud",
+                "--since=yesterday",
+                "--since=2026-02-30",
+                "--since=2026-03-03 --until=2026-03-03"
+            })
+    void rejectsWrongUsage(String options) {
+        Result result = run(LOG, options.split(" "));
+        assertEquals(2, result.exitCode());
+        assertEquals("", result.out());
+        assertTrue(result.err().contains("Usage: logsum"));
+    }
+}
