@@ -101,6 +101,40 @@ class LogsumTest {
         assertEquals(new Result(0, "No entries in this period\n", ""), result);
     }
 
+    @ParameterizedTest
+    @CsvSource({
+        "timed out, 2", // Part of the message
+        "^Payment \\d+, 1", // The message as logged, and not its pattern
+        "TimeoutException$, 1", // The exception
+        "(?i)PAYMENT|login, 3",
+        "ERROR, 1" // Not the level
+    })
+    void matchesMessagesAndExceptions(String regex, int entries) {
+        String log =
+                """
+                2026-03-02 10:00:00 ERROR Payment 17 timed out
+                java.net.SocketTimeoutException: Read
+                \tat shop.Payments.pay(Payments.java:10)
+                2026-03-02 10:00:01 WARN Login timed out
+                2026-03-02 10:00:02 INFO Payment done after ERROR
+                """;
+        Result result = run(log, "--match", regex);
+        assertEquals(0, result.exitCode());
+        assertTrue(result.out().startsWith(entries + " entr"), result.out());
+    }
+
+    @Test
+    void matchAppliesTogetherWithThePeriod() {
+        Result result = run(LOG, "--match", "a|c", "--since", "2026-03-03");
+        assertTrue(result.out().startsWith("1 entry from 2026-03-03"), result.out());
+    }
+
+    @Test
+    void noMatchIsNotAnError() {
+        assertEquals(
+                new Result(0, "No matching entries\n", ""), run(LOG, "--match", "nowhere"));
+    }
+
     @Test
     void countsByDay() {
         assertTrue(run(LOG, "--by", "day").out().contains("\n2026-03-02               2  "));
@@ -164,6 +198,7 @@ class LogsumTest {
                 "--top=x",
                 "--by=year",
                 "--min-level=loud",
+                "--match=(",
                 "--since=yesterday",
                 "--since=2026-02-30",
                 "--since=2026-03-03 --until=2026-03-03"

@@ -60,6 +60,10 @@ kubectl logs my-pod | java -jar target/logsum.jar --min-level error --top 3
 | `--min-level LEVEL` | Lowest level of the messages to show (default `warn`) |
 | `--since TIME` | Leave out entries before this time |
 | `--until TIME` | Leave out entries at or after this time |
+| `--match REGEX` | Leave out entries unless this is found in the message or the exception type |
+
+`--match` takes a [Java regular expression](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/regex/Pattern.html).
+Start it with `(?i)` to ignore case, as in `--match '(?i)timeout'`.
 
 | Exit code | Meaning |
 |---|---|

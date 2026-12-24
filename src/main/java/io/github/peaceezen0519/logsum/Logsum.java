@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.Callable;
+import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
@@ -102,6 +103,14 @@ final class Logsum implements Callable<Integer> {
             description = "leave out entries at or after this time")
     private LocalDateTime until;
 
+    @Option(
+            names = "--match",
+            paramLabel = "REGEX",
+            description =
+                    "leave out entries unless this regular expression is found in the message or in"
+                            + " the type of the exception")
+    private Pattern match;
+
     @Spec private CommandSpec spec;
 
     private final InputStream in;
@@ -176,7 +185,7 @@ final class Logsum implements Callable<Integer> {
                             + " but times are compared as written");
         }
         if (summary.total() == 0) {
-            out.print("No entries in this period\n");
+            out.print(match == null ? "No entries in this period\n" : "No matching entries\n");
         } else {
             out.print(Report.of(summary, top));
         }
@@ -205,7 +214,7 @@ final class Logsum implements Callable<Integer> {
                 new LogParser(
                         entry -> {
                             entriesRead++;
-                            if (isInPeriod(entry.time())) {
+                            if (isInPeriod(entry.time()) && isMatch(entry)) {
                                 offsets.add(entry.offset().isEmpty() ? "none" : entry.offset());
                                 summary.add(entry);
                             }
@@ -225,6 +234,12 @@ final class Logsum implements Callable<Integer> {
 
     private boolean isInPeriod(LocalDateTime time) {
         return (since == null || !time.isBefore(since)) && (until == null || time.isBefore(until));
+    }
+
+    private boolean isMatch(LogEntry entry) {
+        return match == null
+                || match.matcher(entry.message()).find()
+                || match.matcher(entry.exception()).find();
     }
 
     private void warn(String message) {
