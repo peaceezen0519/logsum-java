@@ -18,7 +18,7 @@ final class LogParser {
 
     /** A date and time. The groups are the date, the time to the second, and the UTC offset. */
     static final String TIME =
-            "(\\d{4}-\\d{2}-\\d{2})[T ](\\d{2}:\\d{2}:\\d{2})(?:[.,]\\d{1,9})?"
+            "(\\d{4}(?:-\\d{2}-|/\\d{2}/)\\d{2})[T ](\\d{2}:\\d{2}:\\d{2})(?:[.,]\\d{1,9})?"
                     + " ?(Z|[+-]\\d{2}:?\\d{2})?";
 
     private static final Pattern START =
@@ -94,6 +94,15 @@ final class LogParser {
         return COLOUR.matcher(text).replaceAll("");
     }
 
+    /**
+     * The time in a match of {@link #TIME}.
+     *
+     * @throws DateTimeException if there is no such time, for example in month 13
+     */
+    static LocalDateTime time(Matcher match) {
+        return LocalDateTime.parse(match.group(1).replace('/', '-') + "T" + match.group(2));
+    }
+
     /** The type of the exception that the line starts with, or an empty string. */
     static String exceptionIn(String line) {
         Matcher exception = EXCEPTION.matcher(line);
@@ -107,7 +116,7 @@ final class LogParser {
         }
         LocalDateTime time;
         try {
-            time = LocalDateTime.parse(start.group(1) + "T" + start.group(2));
+            time = time(start);
         } catch (DateTimeException e) {
             return null; // For example, month 13
         }

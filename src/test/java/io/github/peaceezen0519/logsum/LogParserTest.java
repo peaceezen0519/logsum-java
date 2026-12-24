@@ -42,6 +42,9 @@ class LogParserTest {
                     2026-03-02 10:00:00 [error] info: missing                        ~ ERROR ~ info: missing
                     2026-03-02 10:00:00 [notice] Started                             ~ INFO  ~ Started
                     2026-03-02 10:00:00 [emerg] No port                              ~ FATAL ~ No port
+                    2026/03/02 10:00:00 ERROR Bad                                    ~ ERROR ~ Bad
+                    2026/03/02 10:00:00 [error] 12#34: *5 open() failed              ~ ERROR ~ 12#34: *5 open() failed
+                    2026/03/02 10:00:00.123456 Created                               ~ NONE  ~ Created
                     2026-03-02 10:00:00 error opening file                           ~ NONE  ~ error opening file
                     2026-03-02 10:00:00 [error-handler] started                      ~ NONE  ~ [error-handler] started
                     2026-03-02 10:00:00 [errors] none                                ~ NONE  ~ [errors] none
@@ -106,7 +109,7 @@ class LogParserTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"2026-13-02 10:00:00 ERROR x", "2026-03-02 25:00:00 ERROR x", "10:00 x"})
+    @ValueSource(strings = {"2026-13-02 10:00:00 ERROR x", "2026/13/02 10:00:00 ERROR x", "2026/03-02 10:00:00 ERROR x", "2026-03-02 25:00:00 ERROR x", "10:00 x"})
     void linesWithoutAValidTimeAreNotEntries(String line) {
         assertEquals(List.of(), parse(line));
     }

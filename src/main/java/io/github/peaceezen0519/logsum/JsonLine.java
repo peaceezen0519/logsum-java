@@ -67,7 +67,7 @@ final class JsonLine {
             if (written.matches()) {
                 return Optional.of(
                         new Time(
-                                LocalDateTime.parse(written.group(1) + "T" + written.group(2)),
+                                LogParser.time(written),
                                 Objects.requireNonNullElse(written.group(3), "")));
             }
             Matcher epoch = EPOCH_TIME.matcher(text);
