@@ -91,7 +91,7 @@ java -jar target/logsum.jar --json --min-level error --top 1000 app.log |
 | Exit code | Meaning |
 |---|---|
 | 0 | The summary was printed |
-| 1 | A file could not be read, or there were no log entries |
+| 1 | A file could not be read, there were no log entries, or the summary could not be printed |
 | 2 | Wrong usage |
 | 3 | The summary was printed, and has entries at the `--fail-on` level or above |
 

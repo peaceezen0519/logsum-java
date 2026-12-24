@@ -43,7 +43,8 @@ import picocli.CommandLine.TypeConversionException;
         exitCodeListHeading = "%nExit codes:%n",
         exitCodeList = {
             "0:the summary was printed",
-            "1:a file could not be read, or had no log entries",
+            "1:a file could not be read, there were no log entries, or the summary could not be"
+                    + " printed",
             "2:wrong usage",
             "3:there were entries at the level given with --fail-on, or above"
         })
@@ -155,10 +156,17 @@ final class Logsum implements Callable<Integer> {
     }
 
     static int run(String[] args, InputStream in, PrintStream out, PrintStream err) {
-        return new CommandLine(new Logsum(in, out, err))
-                .setOut(new PrintWriter(out, true))
-                .setErr(new PrintWriter(err, true))
-                .execute(args);
+        int exitCode =
+                new CommandLine(new Logsum(in, out, err))
+                        .setOut(new PrintWriter(out, true))
+                        .setErr(new PrintWriter(err, true))
+                        .execute(args);
+        // PrintStream does not throw exceptions, it only remembers that there was an error
+        if (out.checkError()) {
+            err.print("logsum: cannot write to standard output\n");
+            return FAILED;
+        }
+        return exitCode;
     }
 
     @Override
