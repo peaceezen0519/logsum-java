@@ -6,7 +6,7 @@
 
   <groupId>io.github.peaceezen0519</groupId>
   <artifactId>logsum</artifactId>
-  <version>0.1.0</version>
+  <version>0.2.0</version>
   <name>logsum</name>
   <description>Summarises log files by level, time and repeated message.</description>
 
