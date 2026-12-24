@@ -64,7 +64,20 @@ class JsonLineTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"warning, WARN", "Error, ERROR", "10, TRACE", "60, FATAL", "35, NONE", "loud, NONE"})
+    @CsvSource({
+        "warning, WARN",
+        "Error, ERROR",
+        "NOTICE, INFO",
+        "CRITICAL, FATAL",
+        "ALERT, FATAL",
+        "EMERGENCY, FATAL",
+        "panic, FATAL",
+        "dpanic, FATAL",
+        "10, TRACE",
+        "60, FATAL",
+        "35, NONE",
+        "loud, NONE"
+    })
     void levels(String name, Level level) {
         assertReads(
                 new LogEntry(TIME, "", level, "", ""),

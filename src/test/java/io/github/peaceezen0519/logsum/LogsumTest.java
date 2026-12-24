@@ -171,6 +171,12 @@ class LogsumTest {
     }
 
     @Test
+    void failOnCountsLevelsAboveError() {
+        String entry = "{\"time\":\"2026-03-02T10:00:00Z\",\"severity\":\"EMERGENCY\",\"message\":\"x\"}\n";
+        assertEquals(3, run(entry, "--fail-on", "error").exitCode());
+    }
+
+    @Test
     void readsJsonLogsMixedWithText() {
         Result result =
                 run(
