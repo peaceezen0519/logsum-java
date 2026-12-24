@@ -35,12 +35,27 @@ class LogParserTest {
                     2026-03-02 10:00:00 Changed level to DEBUG                       ~ NONE  ~ Changed level to DEBUG
                     2026-03-02 10:00:00 INFORMATION desk opened                      ~ NONE  ~ INFORMATION desk opened
                     2026-03-02 10:00:00                                              ~ NONE  ~ ''
+                    2026-03-02 10:00:00 [error] Bad                                  ~ ERROR ~ Bad
+                    [2026-03-02 10:00:00.123] [shop] [warning] Slow                  ~ WARN  ~ Slow
+                    2026-03-02 10:00:00 [info     ] Created [shop.orders]            ~ INFO  ~ Created [shop.orders]
+                    2026-03-02 10:00:00 critical: Down                               ~ FATAL ~ Down
+                    2026-03-02 10:00:00 [error] info: missing                        ~ ERROR ~ info: missing
+                    2026-03-02 10:00:00 error opening file                           ~ NONE  ~ error opening file
+                    2026-03-02 10:00:00 [error-handler] started                      ~ NONE  ~ [error-handler] started
+                    2026-03-02 10:00:00 [errors] none                                ~ NONE  ~ [errors] none
                     """)
     void readsCommonFormats(String line, Level level, String message) {
         LogEntry entry = parse(line).getFirst();
         assertEquals(LocalDateTime.of(2026, 3, 2, 10, 0), entry.time());
         assertEquals(level, entry.level());
         assertEquals(message, entry.message());
+    }
+
+    @Test
+    void readsALowercaseLevelBetweenTabs() {
+        LogEntry entry = parse("2026-03-02T10:00:00.000Z\terror\tshop/pay.go:42\tBad").getFirst();
+        assertEquals(Level.ERROR, entry.level());
+        assertEquals("shop/pay.go:42\tBad", entry.message());
     }
 
     @ParameterizedTest

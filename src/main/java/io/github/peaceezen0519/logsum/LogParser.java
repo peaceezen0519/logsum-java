@@ -32,6 +32,17 @@ final class LogParser {
                             + "\\[?(TRACE|DEBUG|INFO|WARN|WARNING|ERROR|SEVERE|FATAL|CRITICAL)\\b"
                             + "\\]?[\\s:-]*(.*)");
 
+    /**
+     * A level in lowercase, which could also be an ordinary word, as in "error opening file". So it
+     * must be in brackets, or followed by a colon or a tab.
+     */
+    private static final Pattern LOWERCASE_LEVEL =
+            Pattern.compile(
+                    "(?:\\[[^\\]]*\\]\\s*|\\S+\\s+-\\s+|-\\s+){0,4}?"
+                            + "(?=\\[\\w+\\s*\\]|\\w+[:\\t])"
+                            + "\\[?(trace|debug|info|warn|warning|error|severe|fatal|critical)\\b"
+                            + "\\s*\\]?[\\s:-]*(.*)");
+
     /** Spring Boot puts the process id, thread and logger between the level and the message. */
     private static final Pattern SPRING_BOOT_DETAILS =
             Pattern.compile("\\d+ --- (?:\\[[^\\]]*\\]\\s*)+\\S+\\s*: ");
@@ -99,7 +110,7 @@ final class LogParser {
         String rest = start.group(4) == null ? "" : start.group(4);
 
         Matcher level = LEVEL.matcher(rest);
-        if (!level.matches()) {
+        if (!level.matches() && !level.usePattern(LOWERCASE_LEVEL).matches()) {
             return new LogEntry(time, offset, Level.NONE, rest.strip(), "");
         }
         String message = SPRING_BOOT_DETAILS.matcher(level.group(2)).replaceFirst("");

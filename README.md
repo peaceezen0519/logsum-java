@@ -99,8 +99,9 @@ java -jar target/logsum.jar --json --min-level error --top 1000 app.log |
 
 An entry starts with a date and time, such as `2026-03-02 10:04:17,250` or
 `2026-03-02T10:04:17.250Z`, and the level comes before the message. That covers Spring
-Boot's default format, and common layouts for Logback, Log4j and Python's `logging`. Lines that don't
-start with a time, such as a stack trace, belong to the entry above.
+Boot's default format, and common layouts for Logback, Log4j and Python's `logging`. A level
+in lowercase must be in brackets, as in `[error]`, or followed by a colon or a tab. Lines
+that don't start with a time, such as a stack trace, belong to the entry above.
 
 A line can also be an entry written as JSON:
 
