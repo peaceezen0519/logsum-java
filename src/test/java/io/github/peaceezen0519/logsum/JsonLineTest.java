@@ -85,6 +85,13 @@ class JsonLineTest {
     }
 
     @Test
+    void datesWithSlashes() {
+        assertReads(
+                new LogEntry(TIME, "", Level.NONE, "x", ""),
+                "{\"time\":\"2026/03/02 10:04:17\",\"msg\":\"x\"}");
+    }
+
+    @Test
     void removesColour() {
         assertReads(
                 new LogEntry(TIME, "", Level.NONE, "red", ""),
