@@ -36,7 +36,7 @@ import picocli.CommandLine.TypeConversionException;
 /** The command line. */
 @Command(
         name = "logsum",
-        version = "logsum 0.1.0",
+        version = "logsum 0.2.0",
         mixinStandardHelpOptions = true,
         sortOptions = false,
         description = "Summarises log files by level, time and repeated message.",
