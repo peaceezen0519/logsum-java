@@ -1,5 +1,9 @@
 # logsum
 
+[![Tests](https://github.com/peaceezen0519/logsum-java/actions/workflows/ci.yml/badge.svg)](https://github.com/peaceezen0519/logsum-java/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/peaceezen0519/logsum-java)](https://github.com/peaceezen0519/logsum-java/releases/latest)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+
 Summarises log files: how many entries there are at each level, when the errors
 happened, and which messages keep coming back.
 
@@ -35,7 +39,16 @@ Most frequent messages at WARN or above (3 of 3)
          at 2026-03-02 11:15:08
 ```
 
-## Build
+## Download
+
+Get [logsum.jar](https://github.com/peaceezen0519/logsum-java/releases/latest/download/logsum.jar) from the latest release. It
+needs Java 21 or later, and nothing else:
+
+```
+java -jar logsum.jar app.log
+```
+
+## Build it yourself
 
 Needs a JDK, version 21 or later. Maven is downloaded by the wrapper.
 
