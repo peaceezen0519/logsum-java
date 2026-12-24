@@ -136,6 +136,23 @@ class LogsumTest {
     }
 
     @Test
+    void printsJson() {
+        Result result = run(LOG, "--json", "--by", "day", "--min-level", "info");
+        assertEquals(0, result.exitCode());
+        assertEquals("", result.err());
+        assertTrue(result.out().startsWith("{\n  \"entries\": 3,\n"), result.out());
+        assertTrue(result.out().contains("\"periodUnit\": \"day\""), result.out());
+        assertTrue(result.out().contains("\"minLevel\": \"INFO\""), result.out());
+    }
+
+    @Test
+    void printsJsonEvenIfNothingMatches() {
+        Result result = run(LOG, "--json", "--match", "nowhere");
+        assertEquals(0, result.exitCode());
+        assertTrue(result.out().startsWith("{\n  \"entries\": 0,\n"), result.out());
+    }
+
+    @Test
     void countsByDay() {
         assertTrue(run(LOG, "--by", "day").out().contains("\n2026-03-02               2  "));
     }

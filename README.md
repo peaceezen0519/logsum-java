@@ -61,9 +61,18 @@ kubectl logs my-pod | java -jar target/logsum.jar --min-level error --top 3
 | `--since TIME` | Leave out entries before this time |
 | `--until TIME` | Leave out entries at or after this time |
 | `--match REGEX` | Leave out entries unless this is found in the message or the exception type |
+| `--json` | Print the summary as JSON |
 
 `--match` takes a [Java regular expression](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/regex/Pattern.html).
 Start it with `(?i)` to ignore case, as in `--match '(?i)timeout'`.
+
+`--json` is for scripts. It has the same content as the text, except that long messages
+are not shortened. For example, this lists the errors that occurred more than 100 times:
+
+```
+java -jar target/logsum.jar --json --min-level error --top 1000 app.log |
+  jq -r '.messages[] | select(.count > 100) | .message'
+```
 
 | Exit code | Meaning |
 |---|---|
@@ -86,7 +95,7 @@ start with a time, such as a stack trace, belong to the entry above.
 - Periods without entries are not listed.
 - All numbers are treated as varying, so `status 404` and `status 500` count as the same
   message.
-- JSON logs are not supported.
+- Logs written as JSON are not supported.
 
 ## How it works
 
@@ -95,7 +104,7 @@ number of different messages and not on the size of the log.
 
 - `LogParser` turns lines into entries.
 - `MessagePattern` replaces the parts of a message that vary.
-- `Summary` counts, and `Report` prints the result.
+- `Summary` counts, and `Report` or `JsonReport` prints the result.
 - `Logsum` handles options, files and exit codes.
 
 ## Licence

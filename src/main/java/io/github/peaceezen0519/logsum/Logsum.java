@@ -111,6 +111,9 @@ final class Logsum implements Callable<Integer> {
                             + " the type of the exception")
     private Pattern match;
 
+    @Option(names = "--json", description = "print the summary as JSON")
+    private boolean json;
+
     @Spec private CommandSpec spec;
 
     private final InputStream in;
@@ -184,7 +187,9 @@ final class Logsum implements Callable<Integer> {
                     "the logs mix UTC offsets (" + String.join(", ", offsets) + "),"
                             + " but times are compared as written");
         }
-        if (summary.total() == 0) {
+        if (json) {
+            out.print(JsonReport.of(summary, top));
+        } else if (summary.total() == 0) {
             out.print(match == null ? "No entries in this period\n" : "No matching entries\n");
         } else {
             out.print(Report.of(summary, top));
