@@ -8,15 +8,19 @@ import java.util.regex.Pattern;
 
 /**
  * Turns the lines of one log into entries. A line that starts with a date and time begins an
- * entry, and the lines after it, such as a stack trace, belong to it.
+ * entry, and the lines after it, such as a stack trace, belong to it. A line can also be an entry
+ * written as JSON.
  */
 final class LogParser {
     private static final Pattern COLOUR = Pattern.compile("\u001B\\[[0-9;]*m");
 
+    /** A date and time. The groups are the date, the time to the second, and the UTC offset. */
+    static final String TIME =
+            "(\\d{4}-\\d{2}-\\d{2})[T ](\\d{2}:\\d{2}:\\d{2})(?:[.,]\\d{1,9})?"
+                    + " ?(Z|[+-]\\d{2}:?\\d{2})?";
+
     private static final Pattern START =
-            Pattern.compile(
-                    "\\[?(\\d{4}-\\d{2}-\\d{2})[T ](\\d{2}:\\d{2}:\\d{2})(?:[.,]\\d{1,9})?"
-                            + " ?(Z|[+-]\\d{2}:?\\d{2})?\\]?(?:\\s+(.*))?");
+            Pattern.compile("\\[?" + TIME + "\\]?(?:\\s+(.*))?");
 
     /**
      * The level, after nothing but [bracketed] parts and "name - " parts. Looking further would
@@ -45,8 +49,8 @@ final class LogParser {
     }
 
     void accept(String rawLine) {
-        String line = COLOUR.matcher(rawLine).replaceAll("");
-        LogEntry started = start(line);
+        String line = withoutColour(rawLine);
+        LogEntry started = JsonLine.parse(line).orElseGet(() -> start(line));
         if (started != null) {
             finish();
             current = started;
@@ -68,6 +72,16 @@ final class LogParser {
     /** The number of lines that came before the first entry, and so belong to none. */
     long skippedLines() {
         return skippedLines;
+    }
+
+    static String withoutColour(String text) {
+        return COLOUR.matcher(text).replaceAll("");
+    }
+
+    /** The type of the exception that the line starts with, or an empty string. */
+    static String exceptionIn(String line) {
+        Matcher exception = EXCEPTION.matcher(line);
+        return exception.matches() ? exception.group(1) : "";
     }
 
     private static LogEntry start(String line) {
@@ -98,15 +112,15 @@ final class LogParser {
         if (!current.exception().isEmpty()) {
             return;
         }
-        Matcher exception = EXCEPTION.matcher(line);
-        if (exception.matches()) {
+        String exception = exceptionIn(line);
+        if (!exception.isEmpty()) {
             current =
                     new LogEntry(
                             current.time(),
                             current.offset(),
                             current.level(),
                             current.message(),
-                            exception.group(1));
+                            exception);
         }
     }
 }

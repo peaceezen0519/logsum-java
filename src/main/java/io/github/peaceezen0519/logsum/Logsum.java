@@ -191,7 +191,9 @@ final class Logsum implements Callable<Integer> {
         }
 
         if (entriesRead == 0) {
-            return fail("found no log entries. Each must start with a date and time");
+            return fail(
+                    "found no log entries. Each must start with a date and time, or be a JSON"
+                            + " object that has one");
         }
         if (offsets.size() > 1) {
             warn(

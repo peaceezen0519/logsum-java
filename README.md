@@ -89,6 +89,17 @@ An entry starts with a date and time, such as `2026-03-02 10:04:17,250` or
 Boot's default format, and common layouts for Logback, Log4j and Python's `logging`. Lines that don't
 start with a time, such as a stack trace, belong to the entry above.
 
+A line can also be an entry written as JSON:
+
+```
+{"@timestamp":"2026-03-02T10:04:17.250Z","log":{"level":"ERROR"},"message":"Payment failed"}
+```
+
+It needs a time, and a level or a message. logsum knows the names that these use for them:
+Spring Boot's `ecs` and `logstash` formats, logrus, zap, pino, Go's `slog`, structlog,
+python-json-logger and Google Cloud. Times given as a number, in seconds or smaller units
+since 1970, are shown in UTC.
+
 ## Limits
 
 - Entries need a date. Layouts with only a time of day, such as `10:04:17.250`, are not
@@ -97,14 +108,14 @@ start with a time, such as a stack trace, belong to the entry above.
 - Periods without entries are not listed.
 - All numbers are treated as varying, so `status 404` and `status 500` count as the same
   message.
-- Logs written as JSON are not supported.
+- A JSON entry must be on one line. Spring Boot's `gelf` format is not supported.
 
 ## How it works
 
 Entries are counted as they are read and then dropped, so memory use depends on the
 number of different messages and not on the size of the log.
 
-- `LogParser` turns lines into entries.
+- `LogParser` turns lines into entries, with `JsonLine` and `JsonObject` for JSON.
 - `MessagePattern` replaces the parts of a message that vary.
 - `Summary` counts, and `Report` or `JsonReport` prints the result.
 - `Logsum` handles options, files and exit codes.

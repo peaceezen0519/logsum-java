@@ -171,6 +171,23 @@ class LogsumTest {
     }
 
     @Test
+    void readsJsonLogsMixedWithText() {
+        Result result =
+                run(
+                        """
+                        2026-03-02T10:00:00Z INFO starting
+                        {"port": 80}
+                        {"time":"2026-03-02T10:00:01Z","level":"ERROR","msg":"order 1 failed"}
+                        java.io.IOException: x
+                        {"time":"2026-03-02T10:00:02Z","level":"ERROR","msg":"order 2 failed"}
+                        """);
+        assertEquals(0, result.exitCode());
+        assertEquals("", result.err());
+        assertTrue(result.out().startsWith("3 entries from 2026-03-02 10:00:00 to"), result.out());
+        assertTrue(result.out().contains("1 x ERROR  order <n> failed\n         java.io.IOException\n"));
+    }
+
+    @Test
     void countsByDay() {
         assertTrue(run(LOG, "--by", "day").out().contains("\n2026-03-02               2  "));
     }
