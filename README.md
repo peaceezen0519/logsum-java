@@ -62,6 +62,7 @@ kubectl logs my-pod | java -jar target/logsum.jar --min-level error --top 3
 | `--until TIME` | Leave out entries at or after this time |
 | `--match REGEX` | Leave out entries unless this is found in the message or the exception type |
 | `--json` | Print the summary as JSON |
+| `--fail-on LEVEL` | Exit with code 3 if the summary has entries at this level or above |
 
 `--match` takes a [Java regular expression](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/regex/Pattern.html).
 Start it with `(?i)` to ignore case, as in `--match '(?i)timeout'`.
@@ -79,6 +80,7 @@ java -jar target/logsum.jar --json --min-level error --top 1000 app.log |
 | 0 | The summary was printed |
 | 1 | A file could not be read, or there were no log entries |
 | 2 | Wrong usage |
+| 3 | The summary was printed, and has entries at the `--fail-on` level or above |
 
 ## Log formats
 

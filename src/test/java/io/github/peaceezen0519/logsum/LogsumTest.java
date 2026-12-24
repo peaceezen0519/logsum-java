@@ -152,6 +152,24 @@ class LogsumTest {
         assertTrue(result.out().startsWith("{\n  \"entries\": 0,\n"), result.out());
     }
 
+    @ParameterizedTest
+    @CsvSource({
+        "--fail-on=error, 3",
+        "--fail-on=warn, 3",
+        "--fail-on=fatal, 0",
+        "--fail-on=error --until=2026-03-03, 0", // The error is left out
+        "--fail-on=error --match=a|b, 0",
+        "--fail-on=error --match=nowhere, 0",
+        "--fail-on=error --min-level=fatal, 3", // Only decides which messages are shown
+        "--fail-on=error --json, 3"
+    })
+    void failOnSetsTheExitCode(String options, int exitCode) {
+        Result result = run(LOG, options.split(" "));
+        assertEquals(exitCode, result.exitCode());
+        assertEquals("", result.err());
+        assertFalse(result.out().isEmpty());
+    }
+
     @Test
     void countsByDay() {
         assertTrue(run(LOG, "--by", "day").out().contains("\n2026-03-02               2  "));
@@ -215,6 +233,7 @@ class LogsumTest {
                 "--top=x",
                 "--by=year",
                 "--min-level=loud",
+                "--fail-on=loud",
                 "--match=(",
                 "--since=yesterday",
                 "--since=2026-02-30",

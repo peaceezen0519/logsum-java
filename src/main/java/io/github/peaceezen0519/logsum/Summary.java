@@ -107,6 +107,13 @@ final class Summary {
         return levels.getOrDefault(level, 0L);
     }
 
+    long countAtLeast(Level minimum) {
+        return levels.entrySet().stream()
+                .filter(e -> e.getKey().isAtLeast(minimum))
+                .mapToLong(Map.Entry::getValue)
+                .sum();
+    }
+
     /** The periods that have entries, by the time they start. */
     SortedMap<LocalDateTime, Period> periods() {
         return Collections.unmodifiableSortedMap(periods);

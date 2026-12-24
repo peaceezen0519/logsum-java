@@ -27,6 +27,8 @@ class SummaryTest {
         assertEquals(4, summary.total());
         assertEquals(1, summary.count(Level.WARN));
         assertEquals(0, summary.count(Level.DEBUG));
+        assertEquals(4, summary.countAtLeast(Level.TRACE));
+        assertEquals(2, summary.countAtLeast(Level.ERROR));
         assertEquals(
                 Map.of(
                         TEN, new Summary.Period(2, 1, 0),

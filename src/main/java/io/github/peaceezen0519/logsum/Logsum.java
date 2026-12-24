@@ -44,11 +44,13 @@ import picocli.CommandLine.TypeConversionException;
         exitCodeList = {
             "0:the summary was printed",
             "1:a file could not be read, or had no log entries",
-            "2:wrong usage"
+            "2:wrong usage",
+            "3:there were entries at the level given with --fail-on, or above"
         })
 final class Logsum implements Callable<Integer> {
     private static final int OK = 0;
     private static final int FAILED = 1;
+    private static final int LEVEL_REACHED = 3;
 
     /** The periods that {@code --by} accepts. */
     enum By {
@@ -113,6 +115,15 @@ final class Logsum implements Callable<Integer> {
 
     @Option(names = "--json", description = "print the summary as JSON")
     private boolean json;
+
+    @Option(
+            names = "--fail-on",
+            paramLabel = "LEVEL",
+            converter = LevelConverter.class,
+            description =
+                    "exit with code 3 if the summary has entries at this level or above, for use in"
+                            + " scripts")
+    private Level failOn;
 
     @Spec private CommandSpec spec;
 
@@ -194,7 +205,7 @@ final class Logsum implements Callable<Integer> {
         } else {
             out.print(Report.of(summary, top));
         }
-        return OK;
+        return failOn != null && summary.countAtLeast(failOn) > 0 ? LEVEL_REACHED : OK;
     }
 
     private static InputStream open(Path file) throws IOException {
