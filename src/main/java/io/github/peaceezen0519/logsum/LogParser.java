@@ -12,6 +12,8 @@ import java.util.regex.Pattern;
  * written as JSON.
  */
 final class LogParser {
+    private static final String BYTE_ORDER_MARK = "\uFEFF";
+
     private static final Pattern COLOUR = Pattern.compile("\u001B\\[[0-9;]*m");
 
     /** A date and time. The groups are the date, the time to the second, and the UTC offset. */
@@ -61,7 +63,9 @@ final class LogParser {
     }
 
     void accept(String rawLine) {
-        String line = withoutColour(rawLine);
+        // At the start of a file, or later on if files were joined
+        boolean marked = rawLine.startsWith(BYTE_ORDER_MARK);
+        String line = withoutColour(marked ? rawLine.substring(1) : rawLine);
         LogEntry started = JsonLine.parse(line).orElseGet(() -> start(line));
         if (started != null) {
             finish();

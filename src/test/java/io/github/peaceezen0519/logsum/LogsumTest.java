@@ -212,6 +212,19 @@ class LogsumTest {
         assertTrue(result.err().contains("mix UTC offsets (+01:00, Z)"));
     }
 
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "2026-03-02 10:00:00 ERROR x\n",
+                "{\"time\":\"2026-03-02T10:00:00\",\"level\":\"ERROR\",\"msg\":\"x\"}\n"
+            })
+    void ignoresByteOrderMarks(String entry) {
+        Result result = run(("\uFEFF" + entry).repeat(2), "--fail-on", "error");
+        assertEquals(3, result.exitCode());
+        assertEquals("", result.err());
+        assertTrue(result.out().startsWith("2 entries"), result.out());
+    }
+
     @Test
     void toleratesBytesThatAreNotUtf8() {
         Result result = run("2026-03-02 10:00:00 ERROR caf\u00e9\n".getBytes(StandardCharsets.ISO_8859_1));
