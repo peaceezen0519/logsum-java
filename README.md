@@ -114,6 +114,8 @@ Spring Boot's `ecs` and `logstash` formats, logrus, zap, pino, Go's `slog`, stru
 python-json-logger and Google Cloud. Times given as a number, in seconds or smaller units
 since 1970, are shown in UTC.
 
+`NOTICE` counts as `INFO`. `CRITICAL`, `ALERT`, `EMERGENCY` and `panic` count as `FATAL`.
+
 ## Limits
 
 - Entries need a date. Layouts with only a time of day, such as `10:04:17.250`, are not

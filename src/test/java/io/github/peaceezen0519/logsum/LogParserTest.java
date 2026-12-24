@@ -40,6 +40,8 @@ class LogParserTest {
                     2026-03-02 10:00:00 [info     ] Created [shop.orders]            ~ INFO  ~ Created [shop.orders]
                     2026-03-02 10:00:00 critical: Down                               ~ FATAL ~ Down
                     2026-03-02 10:00:00 [error] info: missing                        ~ ERROR ~ info: missing
+                    2026-03-02 10:00:00 [notice] Started                             ~ INFO  ~ Started
+                    2026-03-02 10:00:00 [emerg] No port                              ~ FATAL ~ No port
                     2026-03-02 10:00:00 error opening file                           ~ NONE  ~ error opening file
                     2026-03-02 10:00:00 [error-handler] started                      ~ NONE  ~ [error-handler] started
                     2026-03-02 10:00:00 [errors] none                                ~ NONE  ~ [errors] none

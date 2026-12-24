@@ -40,7 +40,8 @@ final class LogParser {
             Pattern.compile(
                     "(?:\\[[^\\]]*\\]\\s*|\\S+\\s+-\\s+|-\\s+){0,4}?"
                             + "(?=\\[\\w+\\s*\\]|\\w+[:\\t])"
-                            + "\\[?(trace|debug|info|warn|warning|error|severe|fatal|critical)\\b"
+                            + "\\[?(trace|debug|info|notice|warn|warning|error|severe|fatal|critical|crit"
+                            + "|alert|emergency|emerg|panic|dpanic)\\b"
                             + "\\s*\\]?[\\s:-]*(.*)");
 
     /** Spring Boot puts the process id, thread and logger between the level and the message. */

@@ -19,10 +19,11 @@ enum Level {
         return switch (name.toUpperCase(Locale.ROOT)) {
             case "TRACE" -> Optional.of(TRACE);
             case "DEBUG" -> Optional.of(DEBUG);
-            case "INFO" -> Optional.of(INFO);
+            case "INFO", "NOTICE" -> Optional.of(INFO);
             case "WARN", "WARNING" -> Optional.of(WARN);
             case "ERROR", "SEVERE" -> Optional.of(ERROR);
-            case "FATAL", "CRITICAL" -> Optional.of(FATAL);
+            case "FATAL", "CRITICAL", "CRIT", "ALERT", "EMERGENCY", "EMERG", "PANIC", "DPANIC" ->
+                    Optional.of(FATAL);
             default -> Optional.empty();
         };
     }
