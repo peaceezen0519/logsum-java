@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -250,6 +251,28 @@ class LogsumTest {
                 new Result(1, "", "logsum: cannot read " + dir + ": is a directory\n"),
                 run("", dir.toString()));
         assertEquals(1, run("", file("not-really.gz", LOG)).exitCode());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"--by=hour", "--json", "--fail-on=error", "--help"})
+    void reportsAFailureToWriteTheSummary(String option) {
+        var full =
+                new OutputStream() {
+                    @Override
+                    public void write(int b) throws IOException {
+                        throw new IOException("No space left on device");
+                    }
+                };
+        var err = new ByteArrayOutputStream();
+        int exitCode =
+                Logsum.run(
+                        new String[] {option},
+                        new ByteArrayInputStream(LOG.getBytes(StandardCharsets.UTF_8)),
+                        new PrintStream(full, false, StandardCharsets.UTF_8),
+                        new PrintStream(err, true, StandardCharsets.UTF_8));
+        assertEquals(1, exitCode);
+        assertEquals(
+                "logsum: cannot write to standard output\n", err.toString(StandardCharsets.UTF_8));
     }
 
     @ParameterizedTest
