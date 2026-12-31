@@ -43,6 +43,14 @@ class LogParserTest {
                     2026-03-02 10:00:00 [notice] Started                             ~ INFO  ~ Started
                     2026-03-02 10:00:00 [emerg] No port                              ~ FATAL ~ No port
                     2026/03/02 10:00:00 ERROR Bad                                    ~ ERROR ~ Bad
+                    2026-03-02 10:00:00 NOTICE Started                               ~ INFO  ~ Started
+                    2026-03-02 10:00:00 [CRIT] Down                                  ~ FATAL ~ Down
+                    2026-03-02 10:00:00 - shop - ALERT - Down                        ~ FATAL ~ Down
+                    2026-03-02 10:00:00 EMERGENCY: Down                              ~ FATAL ~ Down
+                    2026-03-02 10:00:00 [EMERG] No port                              ~ FATAL ~ No port
+                    2026-03-02 10:00:00 PANIC Down                                   ~ FATAL ~ Down
+                    2026-03-02 10:00:00 DPANIC Down                                  ~ FATAL ~ Down
+                    2026-03-02 10:00:00 ALERTING is off                              ~ NONE  ~ ALERTING is off
                     2026/03/02 10:00:00 [error] 12#34: *5 open() failed              ~ ERROR ~ 12#34: *5 open() failed
                     2026/03/02 10:00:00.123456 Created                               ~ NONE  ~ Created
                     2026-03-02 10:00:00 error opening file                           ~ NONE  ~ error opening file
