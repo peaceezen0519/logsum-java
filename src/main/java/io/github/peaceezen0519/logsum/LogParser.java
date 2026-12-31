@@ -31,7 +31,8 @@ final class LogParser {
     private static final Pattern LEVEL =
             Pattern.compile(
                     "(?:\\[[^\\]]*\\]\\s*|\\S+\\s+-\\s+|-\\s+){0,4}"
-                            + "\\[?(TRACE|DEBUG|INFO|WARN|WARNING|ERROR|SEVERE|FATAL|CRITICAL)\\b"
+                            + "\\[?(TRACE|DEBUG|INFO|NOTICE|WARN|WARNING|ERROR|SEVERE|FATAL|CRITICAL|CRIT"
+                            + "|ALERT|EMERGENCY|EMERG|PANIC|DPANIC)\\b"
                             + "\\]?[\\s:-]*(.*)");
 
     /**
