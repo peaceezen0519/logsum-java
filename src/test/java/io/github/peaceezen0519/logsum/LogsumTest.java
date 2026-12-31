@@ -214,6 +214,22 @@ class LogsumTest {
     }
 
     @ParameterizedTest
+    @CsvSource({"Z, +00:00", "Z, +0000", "+01:00, +0100", "-0530, -05:30"})
+    void doesNotWarnAboutOneOffsetWrittenInTwoWays(String one, String other) {
+        Result result =
+                run("2026-03-02T10:00:00" + one + " INFO a\n2026-03-02T10:00:00" + other + " INFO b\n");
+        assertEquals(0, result.exitCode());
+        assertEquals("", result.err());
+    }
+
+    @Test
+    void readsEntriesWithAnImpossibleOffset() {
+        Result result = run("2026-03-02T10:00:00Z INFO a\n2026-03-02T10:00:00+99:00 INFO b\n");
+        assertEquals(0, result.exitCode());
+        assertTrue(result.err().contains("mix UTC offsets (+99:00, Z)"));
+    }
+
+    @ParameterizedTest
     @ValueSource(
             strings = {
                 "2026-03-02 10:00:00 ERROR x\n",
