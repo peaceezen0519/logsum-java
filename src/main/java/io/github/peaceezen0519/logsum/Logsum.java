@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Set;
@@ -241,7 +242,7 @@ final class Logsum implements Callable<Integer> {
                         entry -> {
                             entriesRead++;
                             if (isInPeriod(entry.time()) && isMatch(entry)) {
-                                offsets.add(entry.offset().isEmpty() ? "none" : entry.offset());
+                                offsets.add(normalized(entry.offset()));
                                 summary.add(entry);
                             }
                         });
@@ -255,6 +256,18 @@ final class Logsum implements Callable<Integer> {
         parser.finish();
         if (parser.skippedLines() > 0) {
             warn(name + ": skipped " + parser.skippedLines() + " line(s) before the first entry");
+        }
+    }
+
+    /** The same text for every way to write an offset, such as Z, +00:00 and +0000. */
+    private static String normalized(String offset) {
+        if (offset.isEmpty()) {
+            return "none";
+        }
+        try {
+            return ZoneOffset.of(offset).getId();
+        } catch (DateTimeException e) {
+            return offset; // For example, +99:00
         }
     }
 
